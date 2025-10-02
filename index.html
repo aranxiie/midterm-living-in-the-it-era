@@ -3,19 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Retro Review Exam</title>
+    <title>Red Alert Review Exam</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
     <style>
+        /* CSS has been updated with a new red color palette */
         :root {
-            --background-color: #1a1a2e;
-            --container-color: #16213e;
-            --primary-color: #0f3460;
-            --accent-color: #e94560;
+            --background-color: #1a0000; /* Very dark red */
+            --container-color: #330000; /* Dark red */
+            --primary-color: #660000;   /* Mid-dark red for elements */
+            --accent-color: #ff0000;    /* Bright neon red */
             --text-color: #ffffff;
-            --correct-color: #32de84;
-            --incorrect-color: #ff4757;
+            --correct-color: #00ff00;   /* Bright neon green */
+            --incorrect-color: #ff4757; /* A slightly softer red for incorrect to contrast */
             --font-family: 'VT323', monospace;
         }
 
@@ -40,7 +41,7 @@
         .quiz-container {
             background-color: var(--container-color);
             border: 3px solid var(--primary-color);
-            box-shadow: 0 0 20px var(--accent-color);
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.7);
             border-radius: 15px;
             width: 800px;
             max-width: 95vw;
@@ -57,6 +58,7 @@
             align-items: center;
             padding: 1rem 2rem;
             background-color: var(--primary-color);
+            border-bottom: 3px solid var(--accent-color);
             font-size: 28px;
         }
         
@@ -66,13 +68,13 @@
             background-color: #2c3e50;
             border-radius: 10px;
             margin-top: 10px;
-            border: 2px solid var(--primary-color);
+            border: 2px solid var(--background-color);
         }
 
         #progress-bar-fill {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, rgba(233,69,96,1) 0%, rgba(255,159,67,1) 100%);
+            background: linear-gradient(90deg, #800000 0%, #ff0000 100%);
             border-radius: 8px;
             transition: width 0.4s ease-in-out;
         }
@@ -81,7 +83,7 @@
         #question {
             margin: 1.5rem 0;
             line-height: 1.4;
-            min-height: 80px; /* Reserve space to prevent layout shift */
+            min-height: 80px; 
         }
 
         #answer-buttons {
@@ -104,7 +106,7 @@
         }
 
         .btn:hover:not([disabled]) {
-            background-color: #e94560;
+            background-color: var(--accent-color);
             transform: scale(1.02);
         }
 
@@ -135,17 +137,17 @@
             padding: 1rem 3rem;
             cursor: pointer;
             width: 50%;
-            box-shadow: 0 5px 0 #ab3346;
+            box-shadow: 0 5px 0 #b30000;
             transition: all 0.1s ease-in-out;
         }
 
         #action-btn:hover {
-            background-color: #ff5c75;
+            background-color: #ff3333;
         }
 
         #action-btn:active {
             transform: translateY(3px);
-            box-shadow: 0 2px 0 #ab3346;
+            box-shadow: 0 2px 0 #b30000;
         }
         
         .hide {
@@ -184,6 +186,14 @@
             resize: vertical;
             min-height: 120px;
         }
+         
+        #feedback {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 24px;
+            line-height: 1.5;
+            color: #ffc107; /* A gold/yellow for feedback text */
+        }
     </style>
 </head>
 <body>
@@ -209,7 +219,7 @@
             <div id="enumeration-input" class="text-input-container hide">
                 <textarea id="enumeration-answer" class="text-input" placeholder="Enter answers, each on a new line..."></textarea>
             </div>
-             <div id="feedback" class="hide" style="margin-top: 1rem; text-align: center; font-size: 24px;"></div>
+             <div id="feedback" class="hide"></div>
         </div>
         <div class="controls">
             <button id="action-btn" class="hide">Next</button>
@@ -231,6 +241,8 @@
         let currentQuestionIndex = 0;
         let score = 0;
 
+        // **BUG FIX**: Corrected a syntax error in the question list that stopped the script.
+        // All answer objects now correctly use the `key: value` format (e.g., `correct: false`).
         const questions = [
             // Part I: Multiple Choice (40 items)
             { question: "A pre-programmed formula in spreadsheet software is known as a(n):", type: 'multiple-choice', answers: [{ text: 'Argument', correct: false }, { text: 'Function', correct: true }, { text: 'Template', correct: false }, { text: 'Editor', correct: false }] },
@@ -271,7 +283,7 @@
             { question: "In the PowerPoint window, what contains tabs like FILE, HOME, INSERT, and DESIGN?", type: 'multiple-choice', answers: [{ text: 'Status Bar', correct: false }, { text: 'Quick Access Toolbar', correct: false }, { text: 'Ribbon', correct: true }, { text: 'Notes Pane', correct: false }] },
             { question: "The area at the very bottom of the PowerPoint window that shows the slide number and zoom controls is the:", type: 'multiple-choice', answers: [{ text: 'Taskbar', correct: false }, { text: 'Status Bar', correct: true }, { text: 'Ribbon', correct: false }, { text: 'Slides Tab', correct: false }] },
             { question: "The main area of the window where you edit the content of a slide is the:", type: 'multiple-choice', answers: [{ text: 'Notes Pane', correct: false }, { text: 'Slide Pane', correct: true }, { text: 'Slides Tab', correct: false }, { text: 'Ribbon', correct: false }] },
-            { question: "To see small, thumbnail versions of all your slides in order, you would use the:", type: 'multiple-choice', answers: [{ text: 'Slides Tab', correct: true }, { text: 'Slide Sorter View', false }, { text: 'Ribbon', correct: false }, { text: 'Status Bar', correct: false }] },
+            { question: "To see small, thumbnail versions of all your slides in order, you would use the:", type: 'multiple-choice', answers: [{ text: 'Slides Tab', correct: false }, { text: 'Slide Sorter View', correct: true }, { text: 'Ribbon', correct: false }, { text: 'Status Bar', correct: false }] },
             { question: "The customizable toolbar at the very top-left of the PowerPoint window is the:", type: 'multiple-choice', answers: [{ text: 'Ribbon', correct: false }, { text: 'Status Bar', correct: false }, { text: 'Title Bar', correct: false }, { text: 'Quick Access Toolbar', correct: true }] },
 
             // Part II: True / False (20 items)
@@ -294,14 +306,14 @@
             { question: "\"Slide Sorter\" is one of the four listed display views.", type: 'true-false', correctAnswer: true },
             { question: "A video cable is listed as a necessary hardware consideration.", type: 'true-false', correctAnswer: true },
             { question: "The ADD function is listed as a common spreadsheet function.", type: 'true-false', correctAnswer: false },
-            { question: "A \"Summary Slide\" is one of the five listed types of slides in a presentation.", type: 'true-false', correctAnswer: true },
+            { question: "A \"Summary Slide\" is one of the five listed types of slides in a presentation.", type: 'true-false', correctAnswer: false },
             
             // Part III: Identification (30 items)
             { question: "The values that a function needs to perform its calculation:", type: 'identification', correctAnswer: "Arguments" },
             { question: "A type of app that generally provides the most complete set of features:", type: 'identification', correctAnswer: "Desktop app" },
             { question: "A tab used to generate output in different file formats:", type: 'identification', correctAnswer: "Export" },
             { question: "The application program used to create, edit, and manipulate slides:", type: 'identification', correctAnswer: "PowerPoint" },
-            { question: "A line in a message that helps the reader know the content before reading:", type: 'identification', correctAnswer: "Subject" },
+            { question: "A line in a message that helps the reader know the content before reading:", type: 'identification', correctAnswer: "Subject line" },
             { question: "The process of checking a document for any errors:", type: 'identification', correctAnswer: "Proofing" },
             { question: "A file that may contain one or several worksheets:", type: 'identification', correctAnswer: "Workbook" },
             { question: "A cell that is currently selected, indicated by an outline:", type: 'identification', correctAnswer: "Active cell" },
@@ -312,7 +324,7 @@
             { question: "The main area where you edit the slide's content is the:", type: 'identification', correctAnswer: "Slide Pane" },
             { question: "The area that displays a miniature version of each slide is the:", type: 'identification', correctAnswer: "Slides Tab" },
             { question: "The area below the slide pane for speaker notes is the:", type: 'identification', correctAnswer: "Notes Pane" },
-            { question: "The buttons used to minimize, maximize, and close the window are the:", type: 'identification', correctAnswer: "Window Controls" }, // Note: This is an inferred generic term
+            { question: "The buttons used to minimize, maximize, and close the window are the:", type: 'identification', correctAnswer: "Window Controls" },
             { question: "The controls used to change the magnification of the slide are the:", type: 'identification', correctAnswer: "Zoom Controls" },
             { question: "The button that closes the entire application is the:", type: 'identification', correctAnswer: "Close button" },
             { question: "The options next to the close button that control how the Ribbon is displayed are the:", type: 'identification', correctAnswer: "Ribbon Display Options" },
@@ -325,7 +337,7 @@
             { question: "The writer's summary of the main points for the audience:", type: 'identification', correctAnswer: "Conclusion" },
             { question: "The pieces of information gathered through research:", type: 'identification', correctAnswer: "Data" },
             { question: "An overview of the presentation's contents:", type: 'identification', correctAnswer: "Introduction" },
-            { question: "A report that contains facts and data:", type: 'identification', correctAnswer: "Informational" },
+            { question: "A report that contains facts and data:", type: 'identification', correctAnswer: "Informational report" },
             { question: "A collection of data in rows and columns:", type: 'identification', correctAnswer: "Spreadsheet" },
 
             // Part IV: Enumeration (10 items)
@@ -345,6 +357,7 @@
             currentQuestionIndex = 0;
             score = 0;
             actionButton.innerHTML = "Next";
+            updateProgress();
             showQuestion();
         }
 
@@ -353,8 +366,6 @@
             let currentQuestion = questions[currentQuestionIndex];
             let questionNo = currentQuestionIndex + 1;
             questionElement.innerHTML = questionNo + ". " + currentQuestion.question;
-
-            updateProgress();
 
             if (currentQuestion.type === 'multiple-choice') {
                 currentQuestion.answers.forEach(answer => {
@@ -396,6 +407,8 @@
             enumerationAnswerElement.value = '';
             identificationAnswerElement.className = 'text-input';
             enumerationAnswerElement.className = 'text-input';
+            identificationAnswerElement.disabled = false;
+            enumerationAnswerElement.disabled = false;
             
             while (answerButtonsElement.firstChild) {
                 answerButtonsElement.removeChild(answerButtonsElement.firstChild);
@@ -443,6 +456,7 @@
                  checkTextAnswer(currentQuestion);
             } else {
                 currentQuestionIndex++;
+                updateProgress();
                 if (currentQuestionIndex < questions.length) {
                     showQuestion();
                 } else {
@@ -487,23 +501,23 @@
             let finalMessage = "Game Over!";
             const percentage = Math.round((score / questions.length) * 100);
 
-            if (percentage > 90) {
-                finalMessage = "Flawless Victory!";
-            } else if (percentage > 70) {
-                finalMessage = "Well Done, Challenger!";
-            } else if (percentage > 50) {
-                finalMessage = "Good Effort!";
+            if (percentage >= 95) {
+                finalMessage = "Perfect Score! Flawless Victory!";
+            } else if (percentage >= 80) {
+                finalMessage = "Excellent Work, Challenger!";
+            } else if (percentage >= 60) {
+                finalMessage = "Solid Effort!";
             } else {
                 finalMessage = "Better Luck Next Time!";
             }
 
             questionElement.innerHTML = `${finalMessage}<br><br>You scored ${score} out of ${questions.length} (${percentage}%)`;
-            actionButton.innerHTML = 'Play Again';
+            actionButton.innerHTML = 'Restart Exam';
             actionButton.classList.remove('hide');
         }
 
         actionButton.addEventListener('click', () => {
-            if (actionButton.innerHTML === 'Play Again') {
+            if (actionButton.innerHTML === 'Restart Exam') {
                 startQuiz();
             } else {
                 handleActionButton();
