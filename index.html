@@ -1,0 +1,192 @@
+const questionElement = document.getElementById('question');
+const answerButtonsElement = document.getElementById('answer-buttons');
+const identificationInputElement = document.getElementById('identification-input');
+const identificationAnswerElement = document.getElementById('identification-answer');
+const enumerationInputElement = document.getElementById('enumeration-input');
+const enumerationAnswerElement = document.getElementById('enumeration-answer');
+const nextButton = document.getElementById('next-btn');
+
+let currentQuestionIndex = 0;
+let score = 0;
+
+const questions = [
+    // Part I: Multiple Choice
+    {
+        question: 'A pre-programmed formula in spreadsheet software is known as a(n):',
+        type: 'multiple-choice',
+        answers: [
+            { text: 'Argument', correct: false },
+            { text: 'Function', correct: true },
+            { text: 'Template', correct: false },
+            { text: 'Editor', correct: false }
+        ]
+    },
+    // ... Add all 40 multiple-choice questions here in the same format
+    {
+        question: 'The customizable toolbar at the very top-left of the PowerPoint window is the:',
+        type: 'multiple-choice',
+        answers: [
+            { text: 'Ribbon', correct: false },
+            { text: 'Status Bar', correct: false },
+            { text: 'Title Bar', correct: false },
+            { text: 'Quick Access Toolbar', correct: true }
+        ]
+    },
+    // Part II: True / False
+    {
+        question: 'A Workbook can only contain one single worksheet.',
+        type: 'true-false',
+        correctAnswer: false
+    },
+    // ... Add all 20 true/false questions here
+    {
+        question: 'A "Summary Slide" is one of the five listed types of slides in a presentation.',
+        type: 'true-false',
+        correctAnswer: true
+    },
+    // Part III: Identification / Fill-in-the-Blank
+    {
+        question: 'The values that a function needs to perform its calculation:',
+        type: 'identification',
+        correctAnswer: 'Arguments'
+    },
+    // ... Add all 30 identification questions here
+    {
+        question: 'A collection of data in rows and columns:',
+        type: 'identification',
+        correctAnswer: 'Spreadsheet'
+    },
+    // Part IV: Enumeration
+    {
+        question: 'List the 5 types of slides that a presentation includes.',
+        type: 'enumeration',
+        correctAnswers: ['Title Slide', 'Agenda Slide', 'Content Slide', 'Summary Slide', 'Question Slide']
+    },
+    // ... Add all 10 enumeration questions here
+    {
+        question: 'From the definitions, name 2 terms related to cloud computing or online services.',
+        type: 'enumeration',
+        correctAnswers: ['Hosted', 'OneDrive']
+    }
+];
+
+function startQuiz() {
+    currentQuestionIndex = 0;
+    score = 0;
+    nextButton.innerHTML = 'Next';
+    showQuestion();
+}
+
+function showQuestion() {
+    resetState();
+    let currentQuestion = questions[currentQuestionIndex];
+    let questionNo = currentQuestionIndex + 1;
+    questionElement.innerHTML = questionNo + '. ' + currentQuestion.question;
+
+    if (currentQuestion.type === 'multiple-choice') {
+        currentQuestion.answers.forEach(answer => {
+            const button = document.createElement('button');
+            button.innerHTML = answer.text;
+            button.classList.add('btn');
+            answerButtonsElement.appendChild(button);
+            if (answer.correct) {
+                button.dataset.correct = answer.correct;
+            }
+            button.addEventListener('click', selectAnswer);
+        });
+    } else if (currentQuestion.type === 'true-false') {
+        const trueButton = document.createElement('button');
+        trueButton.innerHTML = 'True';
+        trueButton.classList.add('btn');
+        trueButton.dataset.correct = currentQuestion.correctAnswer === true;
+        answerButtonsElement.appendChild(trueButton);
+        trueButton.addEventListener('click', selectAnswer);
+
+        const falseButton = document.createElement('button');
+        falseButton.innerHTML = 'False';
+        falseButton.classList.add('btn');
+        falseButton.dataset.correct = currentQuestion.correctAnswer === false;
+        answerButtonsElement.appendChild(falseButton);
+        falseButton.addEventListener('click', selectAnswer);
+    } else if (currentQuestion.type === 'identification') {
+        identificationInputElement.classList.remove('hide');
+    } else if (currentQuestion.type === 'enumeration') {
+        enumerationInputElement.classList.remove('hide');
+    }
+}
+
+function resetState() {
+    nextButton.classList.add('hide');
+    identificationInputElement.classList.add('hide');
+    enumerationInputElement.classList.add('hide');
+    identificationAnswerElement.value = '';
+    enumerationAnswerElement.value = '';
+    while (answerButtonsElement.firstChild) {
+        answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+    }
+}
+
+function selectAnswer(e) {
+    const selectedBtn = e.target;
+    const isCorrect = selectedBtn.dataset.correct === 'true';
+    if (isCorrect) {
+        selectedBtn.classList.add('correct');
+        score++;
+    } else {
+        selectedBtn.classList.add('wrong');
+    }
+    Array.from(answerButtonsElement.children).forEach(button => {
+        if (button.dataset.correct === 'true') {
+            button.classList.add('correct');
+        }
+        button.disabled = true;
+    });
+    nextButton.classList.remove('hide');
+}
+
+function handleNextButton() {
+    let currentQuestion = questions[currentQuestionIndex];
+    if (currentQuestion.type === 'identification') {
+        const userAnswer = identificationAnswerElement.value.trim().toLowerCase();
+        const correctAnswer = currentQuestion.correctAnswer.toLowerCase();
+        if (userAnswer === correctAnswer) {
+            score++;
+        }
+    } else if (currentQuestion.type === 'enumeration') {
+        const userAnswers = enumerationAnswerElement.value.trim().toLowerCase().split('\n');
+        const correctAnswers = currentQuestion.correctAnswers.map(ans => ans.toLowerCase());
+        let correctCount = 0;
+        userAnswers.forEach(userAnswer => {
+            if (correctAnswers.includes(userAnswer)) {
+                correctCount++;
+            }
+        });
+        if (correctCount === correctAnswers.length) {
+            score++;
+        }
+    }
+
+    currentQuestionIndex++;
+    if (currentQuestionIndex < questions.length) {
+        showQuestion();
+    } else {
+        showScore();
+    }
+}
+
+function showScore() {
+    resetState();
+    questionElement.innerHTML = `You scored ${score} out of ${questions.length}!`;
+    nextButton.innerHTML = 'Play Again';
+    nextButton.classList.remove('hide');
+}
+
+nextButton.addEventListener('click', () => {
+    if (currentQuestionIndex < questions.length) {
+        handleNextButton();
+    } else {
+        startQuiz();
+    }
+});
+
+startQuiz();
