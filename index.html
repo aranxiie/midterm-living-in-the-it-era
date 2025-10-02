@@ -1,192 +1,517 @@
-const questionElement = document.getElementById('question');
-const answerButtonsElement = document.getElementById('answer-buttons');
-const identificationInputElement = document.getElementById('identification-input');
-const identificationAnswerElement = document.getElementById('identification-answer');
-const enumerationInputElement = document.getElementById('enumeration-input');
-const enumerationAnswerElement = document.getElementById('enumeration-answer');
-const nextButton = document.getElementById('next-btn');
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Review Exam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background-color: #1a1a2e;
+            --container-color: #16213e;
+            --primary-color: #0f3460;
+            --accent-color: #e94560;
+            --text-color: #ffffff;
+            --correct-color: #32de84;
+            --incorrect-color: #ff4757;
+            --font-family: 'VT323', monospace;
+        }
 
-let currentQuestionIndex = 0;
-let score = 0;
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-const questions = [
-    // Part I: Multiple Choice
-    {
-        question: 'A pre-programmed formula in spreadsheet software is known as a(n):',
-        type: 'multiple-choice',
-        answers: [
-            { text: 'Argument', correct: false },
-            { text: 'Function', correct: true },
-            { text: 'Template', correct: false },
-            { text: 'Editor', correct: false }
-        ]
-    },
-    // ... Add all 40 multiple-choice questions here in the same format
-    {
-        question: 'The customizable toolbar at the very top-left of the PowerPoint window is the:',
-        type: 'multiple-choice',
-        answers: [
-            { text: 'Ribbon', correct: false },
-            { text: 'Status Bar', correct: false },
-            { text: 'Title Bar', correct: false },
-            { text: 'Quick Access Toolbar', correct: true }
-        ]
-    },
-    // Part II: True / False
-    {
-        question: 'A Workbook can only contain one single worksheet.',
-        type: 'true-false',
-        correctAnswer: false
-    },
-    // ... Add all 20 true/false questions here
-    {
-        question: 'A "Summary Slide" is one of the five listed types of slides in a presentation.',
-        type: 'true-false',
-        correctAnswer: true
-    },
-    // Part III: Identification / Fill-in-the-Blank
-    {
-        question: 'The values that a function needs to perform its calculation:',
-        type: 'identification',
-        correctAnswer: 'Arguments'
-    },
-    // ... Add all 30 identification questions here
-    {
-        question: 'A collection of data in rows and columns:',
-        type: 'identification',
-        correctAnswer: 'Spreadsheet'
-    },
-    // Part IV: Enumeration
-    {
-        question: 'List the 5 types of slides that a presentation includes.',
-        type: 'enumeration',
-        correctAnswers: ['Title Slide', 'Agenda Slide', 'Content Slide', 'Summary Slide', 'Question Slide']
-    },
-    // ... Add all 10 enumeration questions here
-    {
-        question: 'From the definitions, name 2 terms related to cloud computing or online services.',
-        type: 'enumeration',
-        correctAnswers: ['Hosted', 'OneDrive']
-    }
-];
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            font-size: 24px;
+        }
 
-function startQuiz() {
-    currentQuestionIndex = 0;
-    score = 0;
-    nextButton.innerHTML = 'Next';
-    showQuestion();
-}
+        .quiz-container {
+            background-color: var(--container-color);
+            border: 3px solid var(--primary-color);
+            box-shadow: 0 0 20px var(--accent-color);
+            border-radius: 15px;
+            width: 800px;
+            max-width: 95vw;
+            overflow: hidden;
+        }
 
-function showQuestion() {
-    resetState();
-    let currentQuestion = questions[currentQuestionIndex];
-    let questionNo = currentQuestionIndex + 1;
-    questionElement.innerHTML = questionNo + '. ' + currentQuestion.question;
+        .quiz-header {
+            padding: 2rem;
+        }
 
-    if (currentQuestion.type === 'multiple-choice') {
-        currentQuestion.answers.forEach(answer => {
-            const button = document.createElement('button');
-            button.innerHTML = answer.text;
-            button.classList.add('btn');
-            answerButtonsElement.appendChild(button);
-            if (answer.correct) {
-                button.dataset.correct = answer.correct;
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: var(--primary-color);
+            font-size: 28px;
+        }
+        
+        #progress-bar {
+            width: 100%;
+            height: 15px;
+            background-color: #2c3e50;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 2px solid var(--primary-color);
+        }
+
+        #progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, rgba(233,69,96,1) 0%, rgba(255,159,67,1) 100%);
+            border-radius: 8px;
+            transition: width 0.4s ease-in-out;
+        }
+
+
+        #question {
+            margin: 1.5rem 0;
+            line-height: 1.4;
+            min-height: 80px; /* Reserve space to prevent layout shift */
+        }
+
+        #answer-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            font-family: var(--font-family);
+            font-size: 22px;
+            background-color: var(--primary-color);
+            border: 2px solid var(--accent-color);
+            border-radius: 10px;
+            color: var(--text-color);
+            padding: 1rem;
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .btn:hover:not([disabled]) {
+            background-color: #e94560;
+            transform: scale(1.02);
+        }
+
+        .btn.correct {
+            background-color: var(--correct-color);
+            border-color: var(--correct-color);
+            color: #000;
+        }
+
+        .btn.incorrect {
+            background-color: var(--incorrect-color);
+            border-color: var(--incorrect-color);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        #action-btn {
+            font-family: var(--font-family);
+            font-size: 28px;
+            background-color: var(--accent-color);
+            border: none;
+            border-radius: 10px;
+            color: var(--text-color);
+            padding: 1rem 3rem;
+            cursor: pointer;
+            width: 50%;
+            box-shadow: 0 5px 0 #ab3346;
+            transition: all 0.1s ease-in-out;
+        }
+
+        #action-btn:hover {
+            background-color: #ff5c75;
+        }
+
+        #action-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #ab3346;
+        }
+        
+        .hide {
+            display: none;
+        }
+
+        .text-input-container {
+            margin-top: 1.5rem;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 1rem;
+            font-family: var(--font-family);
+            font-size: 20px;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+        
+        .text-input.correct {
+            border-color: var(--correct-color);
+        }
+        
+        .text-input.incorrect {
+            border-color: var(--incorrect-color);
+        }
+
+        textarea.text-input {
+            resize: vertical;
+            min-height: 120px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container" id="quiz">
+        <div class="hud">
+            <div id="progress-container">
+                 <span>Progress</span>
+                 <div id="progress-bar"><div id="progress-bar-fill"></div></div>
+            </div>
+            <div id="score-container">
+                <span>Score: </span><span id="score">0</span>
+            </div>
+        </div>
+        <div class="quiz-header">
+            <h2 id="question">Loading Question...</h2>
+            <div id="answer-buttons">
+                <!-- Buttons dynamically generated here -->
+            </div>
+            <div id="identification-input" class="text-input-container hide">
+                <input type="text" id="identification-answer" class="text-input" placeholder="Type your answer...">
+            </div>
+            <div id="enumeration-input" class="text-input-container hide">
+                <textarea id="enumeration-answer" class="text-input" placeholder="Enter answers, each on a new line..."></textarea>
+            </div>
+             <div id="feedback" class="hide" style="margin-top: 1rem; text-align: center; font-size: 24px;"></div>
+        </div>
+        <div class="controls">
+            <button id="action-btn" class="hide">Next</button>
+        </div>
+    </div>
+
+    <script>
+        const questionElement = document.getElementById('question');
+        const answerButtonsElement = document.getElementById('answer-buttons');
+        const identificationContainer = document.getElementById('identification-input');
+        const identificationAnswerElement = document.getElementById('identification-answer');
+        const enumerationContainer = document.getElementById('enumeration-input');
+        const enumerationAnswerElement = document.getElementById('enumeration-answer');
+        const actionButton = document.getElementById('action-btn');
+        const scoreElement = document.getElementById('score');
+        const progressBarFill = document.getElementById('progress-bar-fill');
+        const feedbackElement = document.getElementById('feedback');
+        
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const questions = [
+            // Part I: Multiple Choice (40 items)
+            { question: "A pre-programmed formula in spreadsheet software is known as a(n):", type: 'multiple-choice', answers: [{ text: 'Argument', correct: false }, { text: 'Function', correct: true }, { text: 'Template', correct: false }, { text: 'Editor', correct: false }] },
+            { question: "A service provided by a server located outside your own network is called:", type: 'multiple-choice', answers: [{ text: 'Hosted', correct: true }, { text: 'OneDrive', correct: false }, { text: 'Desktop app', correct: false }, { text: 'Moodle', correct: false }] },
+            { question: "What is the term for the pieces of information gathered through research?", type: 'multiple-choice', answers: [{ text: 'Arguments', correct: false }, { text: 'Conclusion', correct: false }, { text: 'Data', correct: true }, { text: 'Subject', correct: false }] },
+            { question: "Which chart type is best for comparing individual values across categories?", type: 'multiple-choice', answers: [{ text: 'Line charts', correct: false }, { text: 'Pie charts', correct: false }, { text: 'Bar charts', correct: true }, { text: 'Scatter charts', correct: false }] },
+            { question: "What is the name for the small marks that extend from the end strokes of characters?", type: 'multiple-choice', answers: [{ text: 'Strokes', correct: false }, { text: 'Serifs', correct: true }, { text: 'Pointers', correct: false }, { text: 'Details', correct: false }] },
+            { question: "Which of the following is a free, Open Source Learning Platform or CMS?", type: 'multiple-choice', answers: [{ text: 'Oracle', correct: false }, { text: 'Moodle', correct: true }, { text: 'OneDrive', correct: false }, { text: 'PowerPoint', correct: false }] },
+            { question: "The default file format for spreadsheets in MS Excel 2007 and later is:", type: 'multiple-choice', answers: [{ text: 'DOCX', correct: false }, { text: 'XLS', correct: false }, { text: 'XLSX', correct: true }, { text: 'PPTX', correct: false }] },
+            { question: "A pre-designed, pre-formatted presentation with suggestions for text is a:", type: 'multiple-choice', answers: [{ text: 'Master', correct: false }, { text: 'Template', correct: true }, { text: 'Spreadsheet', correct: false }, { text: 'Workbook', correct: false }] },
+            { question: "What was the name of the \"first killer app\"?", type: 'multiple-choice', answers: [{ text: 'PowerPoint', correct: false }, { text: 'Excel', correct: false }, { text: 'Oracle', correct: false }, { text: 'VisiCalc', correct: true }] },
+            { question: "The process of checking a document for errors is called:", type: 'multiple-choice', answers: [{ text: 'Editing', correct: false }, { text: 'Proofing', correct: true }, { text: 'Exporting', correct: false }, { text: 'Reviewing', correct: false }] },
+            { question: "An overview of the contents, usually at the beginning of a document, is the:", type: 'multiple-choice', answers: [{ text: 'Introduction', correct: true }, { text: 'Conclusion', correct: false }, { text: 'Title', correct: false }, { text: 'Subject', correct: false }] },
+            { question: "A collection of data arranged in rows and columns is a:", type: 'multiple-choice', answers: [{ text: 'Workbook', correct: false }, { text: 'Database', correct: false }, { text: 'Spreadsheet', correct: true }, { text: 'Chart', correct: false }] },
+            { question: "What color is the underline for Grammatical errors according to the text?", type: 'multiple-choice', answers: [{ text: 'Red', correct: false }, { text: 'Blue', correct: true }, { text: 'Black', correct: false }, { text: 'Green', correct: false }] },
+            { question: "A user with this level of access can make changes to a file you share with them.", type: 'multiple-choice', answers: [{ text: 'Viewer', correct: false }, { text: 'Editor', correct: true }, { text: 'Master', correct: false }, { text: 'Admin', correct: false }] },
+            { question: "A page that defines the page size, recurring areas for type, and placement of recurring elements is a:", type: 'multiple-choice', answers: [{ text: 'Title slide', correct: false }, { text: 'Template', correct: false }, { text: 'Master', correct: true }, { text: 'Active page', correct: false }] },
+            { question: "Which term refers to a report that contains facts, data, or other types of information?", type: 'multiple-choice', answers: [{ text: 'Informational', correct: true }, { text: 'Conclusion', correct: false }, { text: 'Argument', correct: false }, { text: 'Analytical', correct: false }] },
+            { question: "Which corporation is known for its sophisticated relational database products and cloud-based CRM?", type: 'multiple-choice', answers: [{ text: 'Microsoft', correct: false }, { text: 'Google', correct: false }, { text: 'Oracle', correct: true }, { text: 'Moodle', correct: false }] },
+            { question: "A \"string data type\" is also referred to as:", type: 'multiple-choice', answers: [{ text: 'Number', correct: false }, { text: 'Text', correct: true }, { text: 'Argument', correct: false }, { text: 'Function', correct: false }] },
+            { question: "The system where users do not look at the keyboard because key location has been memorized is called:", type: 'multiple-choice', answers: [{ text: 'Memory typing', correct: false }, { text: 'Touch typing', correct: true }, { text: 'Active typing', correct: false }, { text: 'Hand position', correct: false }] },
+            { question: "The opening slide that introduces the subject of the presentation is the:", type: 'multiple-choice', answers: [{ text: 'Agenda Slide', correct: false }, { text: 'Title Slide', correct: true }, { text: 'Introduction', correct: false }, { text: 'Summary Slide', correct: false }] },
+            { question: "A file in a spreadsheet program that may contain one or several worksheets is a:", type: 'multiple-choice', answers: [{ text: 'Spreadsheet', correct: false }, { text: 'Database', correct: false }, { text: 'Document', correct: false }, { text: 'Workbook', correct: true }] },
+            { question: "A tab used to generate presentation output in other file formats is the _____ tab.", type: 'multiple-choice', answers: [{ text: 'File', correct: false }, { text: 'View', correct: false }, { text: 'Export', correct: true }, { text: 'Share', correct: false }] },
+            { question: "The values that a function needs for a calculation are called:", type: 'multiple-choice', answers: [{ text: 'Data', correct: false }, { text: 'Arguments', correct: true }, { text: 'Inputs', correct: false }, { text: 'Variables', correct: false }] },
+            { question: "A cloud storage location that also provides built-in online office web apps is:", type: 'multiple-choice', answers: [{ text: 'Moodle', correct: false }, { text: 'Oracle Cloud', correct: false }, { text: 'OneDrive', correct: true }, { text: 'Hosted Server', correct: false }] },
+            { question: "The writer's summary of what the audience should take away from the report is the:", type: 'multiple-choice', answers: [{ text: 'Introduction', correct: false }, { text: 'Conclusion', correct: true }, { text: 'Data', correct: false }, { text: 'Subject', correct: false }] },
+            { question: "Which type of app generally provides the most complete feature set?", type: 'multiple-choice', answers: [{ text: 'Web apps', correct: false }, { text: 'Mobile apps', correct: false }, { text: 'Desktop apps', correct: true }, { text: 'Hosted apps', correct: false }] },
+            { question: "A line that substitutes for a person's name in business correspondence is the _____ line.", type: 'multiple-choice', answers: [{ text: 'Subject', correct: false }, { text: 'Attention', correct: true }, { text: 'Header', correct: false }, { text: 'Introduction', correct: false }] },
+            { question: "The currently selected cell, indicated by an outline around it, is the _____ cell.", type: 'multiple-choice', answers: [{ text: 'Master', correct: false }, { text: 'Selected', correct: false }, { text: 'Primary', correct: false }, { text: 'Active', correct: true }] },
+            { question: "A line that helps the reader know the content of the message before reading it is the _____ line.", type: 'multiple-choice', answers: [{ text: 'Subject', correct: true }, { text: 'Title', correct: false }, { text: 'Attention', correct: false }, { text: 'Header', correct: false }] },
+            { question: "Pictures that display numerical data in a graphical format are called:", type: 'multiple-choice', answers: [{ text: 'Images', correct: false }, { text: 'Graphics', correct: false }, { text: 'Charts', correct: true }, { text: 'Serifs', correct: false }] },
+            { question: "Which of the following is listed as a standard slide that a presentation includes?", type: 'multiple-choice', answers: [{ text: 'Question Slide', correct: false }, { text: 'Agenda Slide', correct: true }, { text: 'Contact Slide', correct: false }, { text: 'Thank You Slide', correct: false }] },
+            { question: "One of the four display views in a presentation is:", type: 'multiple-choice', answers: [{ text: 'Outline View', correct: false }, { text: 'Draft View', correct: false }, { text: 'Reading View', correct: true }, { text: 'Master View', correct: false }] },
+            { question: "Which of the following is NOT a text alignment option?", type: 'multiple-choice', answers: [{ text: 'Align Left', correct: false }, { text: 'Justify', correct: false }, { text: 'Vertical', correct: true }, { text: 'Center', correct: false }] },
+            { question: "Which of the following is a common function in a spreadsheet?", type: 'multiple-choice', answers: [{ text: 'CALCULATE', correct: false }, { text: 'TOTAL', correct: false }, { text: 'AVERAGE', correct: true }, { text: 'FIGURE', correct: false }] },
+            { question: "What is one of the two hardware cables mentioned for setting up a slide show?", type: 'multiple-choice', answers: [{ text: 'Power cable', correct: true }, { text: 'USB cable', correct: false }, { text: 'Ethernet cable', correct: false }, { text: 'Audio cable', correct: false }] },
+            { question: "In the PowerPoint window, what contains tabs like FILE, HOME, INSERT, and DESIGN?", type: 'multiple-choice', answers: [{ text: 'Status Bar', correct: false }, { text: 'Quick Access Toolbar', correct: false }, { text: 'Ribbon', correct: true }, { text: 'Notes Pane', correct: false }] },
+            { question: "The area at the very bottom of the PowerPoint window that shows the slide number and zoom controls is the:", type: 'multiple-choice', answers: [{ text: 'Taskbar', correct: false }, { text: 'Status Bar', correct: true }, { text: 'Ribbon', correct: false }, { text: 'Slides Tab', correct: false }] },
+            { question: "The main area of the window where you edit the content of a slide is the:", type: 'multiple-choice', answers: [{ text: 'Notes Pane', correct: false }, { text: 'Slide Pane', correct: true }, { text: 'Slides Tab', correct: false }, { text: 'Ribbon', correct: false }] },
+            { question: "To see small, thumbnail versions of all your slides in order, you would use the:", type: 'multiple-choice', answers: [{ text: 'Slides Tab', correct: true }, { text: 'Slide Sorter View', false }, { text: 'Ribbon', correct: false }, { text: 'Status Bar', correct: false }] },
+            { question: "The customizable toolbar at the very top-left of the PowerPoint window is the:", type: 'multiple-choice', answers: [{ text: 'Ribbon', correct: false }, { text: 'Status Bar', correct: false }, { text: 'Title Bar', correct: false }, { text: 'Quick Access Toolbar', correct: true }] },
+
+            // Part II: True / False (20 items)
+            { question: "A Workbook can only contain one single worksheet.", type: 'true-false', correctAnswer: false },
+            { question: "A red underline indicates a Grammatical error.", type: 'true-false', correctAnswer: false },
+            { question: "Data is defined as the writer's summary of a report.", type: 'true-false', correctAnswer: false },
+            { question: "Moodle is a proprietary, paid course management system.", type: 'true-false', correctAnswer: false },
+            { question: "OneDrive is a cloud storage location with built-in online Office apps.", type: 'true-false', correctAnswer: true },
+            { question: "Serifs are the main, thick strokes of a character.", type: 'true-false', correctAnswer: false },
+            { question: "XLSX has been the default file format for MS Excel since the 2007 version.", type: 'true-false', correctAnswer: true },
+            { question: "An \"Introduction\" is an overview of the contents.", type: 'true-false', correctAnswer: true },
+            { question: "\"VisiCalc\" was known as the first killer app.", type: 'true-false', correctAnswer: true },
+            { question: "A function is a preprogrammed formula.", type: 'true-false', correctAnswer: true },
+            { question: "Bar charts are best for comparing values across categories.", type: 'true-false', correctAnswer: true },
+            { question: "\"Hosted\" refers to a service run on a server within your own local network.", type: 'true-false', correctAnswer: false },
+            { question: "\"Touch\" typing is a system where the user must look at the keyboard.", type: 'true-false', correctAnswer: false },
+            { question: "An \"Editor\" is a level of access that allows a user to make changes to a shared file.", type: 'true-false', correctAnswer: true },
+            { question: "PowerPoint is an application for creating and managing relational databases.", type: 'true-false', correctAnswer: false },
+            { question: "\"Justify\" is one of the four listed text alignment options.", type: 'true-false', correctAnswer: true },
+            { question: "\"Slide Sorter\" is one of the four listed display views.", type: 'true-false', correctAnswer: true },
+            { question: "A video cable is listed as a necessary hardware consideration.", type: 'true-false', correctAnswer: true },
+            { question: "The ADD function is listed as a common spreadsheet function.", type: 'true-false', correctAnswer: false },
+            { question: "A \"Summary Slide\" is one of the five listed types of slides in a presentation.", type: 'true-false', correctAnswer: true },
+            
+            // Part III: Identification (30 items)
+            { question: "The values that a function needs to perform its calculation:", type: 'identification', correctAnswer: "Arguments" },
+            { question: "A type of app that generally provides the most complete set of features:", type: 'identification', correctAnswer: "Desktop app" },
+            { question: "A tab used to generate output in different file formats:", type: 'identification', correctAnswer: "Export" },
+            { question: "The application program used to create, edit, and manipulate slides:", type: 'identification', correctAnswer: "PowerPoint" },
+            { question: "A line in a message that helps the reader know the content before reading:", type: 'identification', correctAnswer: "Subject" },
+            { question: "The process of checking a document for any errors:", type: 'identification', correctAnswer: "Proofing" },
+            { question: "A file that may contain one or several worksheets:", type: 'identification', correctAnswer: "Workbook" },
+            { question: "A cell that is currently selected, indicated by an outline:", type: 'identification', correctAnswer: "Active cell" },
+            { question: "A page that defines the size and placement of recurring elements for a presentation:", type: 'identification', correctAnswer: "Master" },
+            { question: "This corporation is known for its relational database products:", type: 'identification', correctAnswer: "Oracle" },
+            { question: "In the PowerPoint window, the bar at the very bottom showing the slide number is the:", type: 'identification', correctAnswer: "Status Bar" },
+            { question: "The large area containing tabs and commands like Home, Insert, and Design is the:", type: 'identification', correctAnswer: "Ribbon" },
+            { question: "The main area where you edit the slide's content is the:", type: 'identification', correctAnswer: "Slide Pane" },
+            { question: "The area that displays a miniature version of each slide is the:", type: 'identification', correctAnswer: "Slides Tab" },
+            { question: "The area below the slide pane for speaker notes is the:", type: 'identification', correctAnswer: "Notes Pane" },
+            { question: "The buttons used to minimize, maximize, and close the window are the:", type: 'identification', correctAnswer: "Window Controls" }, // Note: This is an inferred generic term
+            { question: "The controls used to change the magnification of the slide are the:", type: 'identification', correctAnswer: "Zoom Controls" },
+            { question: "The button that closes the entire application is the:", type: 'identification', correctAnswer: "Close button" },
+            { question: "The options next to the close button that control how the Ribbon is displayed are the:", type: 'identification', correctAnswer: "Ribbon Display Options" },
+            { question: "The toolbar at the very top-left for frequently used commands is the:", type: 'identification', correctAnswer: "Quick Access Toolbar" },
+            { question: "A pre-designed, pre-formatted presentation:", type: 'identification', correctAnswer: "Template" },
+            { question: "A string data type:", type: 'identification', correctAnswer: "Text" },
+            { question: "The opening slide of a presentation:", type: 'identification', correctAnswer: "Title Slide" },
+            { question: "A free and open-source course management system:", type: 'identification', correctAnswer: "Moodle" },
+            { question: "The default file format for Excel 2007 and later:", type: 'identification', correctAnswer: "XLSX" },
+            { question: "The writer's summary of the main points for the audience:", type: 'identification', correctAnswer: "Conclusion" },
+            { question: "The pieces of information gathered through research:", type: 'identification', correctAnswer: "Data" },
+            { question: "An overview of the presentation's contents:", type: 'identification', correctAnswer: "Introduction" },
+            { question: "A report that contains facts and data:", type: 'identification', correctAnswer: "Informational" },
+            { question: "A collection of data in rows and columns:", type: 'identification', correctAnswer: "Spreadsheet" },
+
+            // Part IV: Enumeration (10 items)
+            { question: "List the 5 types of slides that a presentation includes.", type: 'enumeration', correctAnswers: ['Title Slide', 'Agenda Slide', 'Content Slide', 'Summary Slide', 'Question Slide'] },
+            { question: "List the 4 display views in a presentation.", type: 'enumeration', correctAnswers: ['Normal View', 'Slide Sorter View', 'Reading View', 'Slide Show View'] },
+            { question: "List the 2 hardware cables mentioned as considerations for setting up a slide show.", type: 'enumeration', correctAnswers: ['Power cable', 'Video cable'] },
+            { question: "List the 4 text alignment options.", type: 'enumeration', correctAnswers: ['Align Left', 'Center', 'Align Right', 'Justify'] },
+            { question: "List 5 common spreadsheet functions from the provided list.", type: 'enumeration', correctAnswers: ['SUM', 'AVERAGE', 'COUNT', 'MAX', 'MIN'] },
+            { question: "From the definitions, list 3 terms that relate to the structure or parts of a report or presentation.", type: 'enumeration', correctAnswers: ['Introduction', 'Conclusion', 'Title Slide'] },
+            { question: "From the definitions, list 4 terms that are specifically related to using spreadsheet software.", type: 'enumeration', correctAnswers: ['Spreadsheet', 'Workbook', 'Function', 'Active cell'] },
+            { question: "From the definitions, name 2 specific application programs or corporations mentioned by name.", type: 'enumeration', correctAnswers: ['Moodle', 'Oracle'] },
+            { question: "From the definitions, name 2 terms related to visual design elements (how things look graphically).", type: 'enumeration', correctAnswers: ['Serifs', 'Charts'] },
+            { question: "From the definitions, name 2 terms related to cloud computing or online services.", type: 'enumeration', correctAnswers: ['Hosted', 'OneDrive'] }
+        ];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            actionButton.innerHTML = "Next";
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            let currentQuestion = questions[currentQuestionIndex];
+            let questionNo = currentQuestionIndex + 1;
+            questionElement.innerHTML = questionNo + ". " + currentQuestion.question;
+
+            updateProgress();
+
+            if (currentQuestion.type === 'multiple-choice') {
+                currentQuestion.answers.forEach(answer => {
+                    const button = document.createElement('button');
+                    button.innerHTML = answer.text;
+                    button.classList.add('btn');
+                    if (answer.correct) {
+                        button.dataset.correct = answer.correct;
+                    }
+                    button.addEventListener('click', selectAnswer);
+                    answerButtonsElement.appendChild(button);
+                });
+            } else if (currentQuestion.type === 'true-false') {
+                const answers = [{ text: 'True', correct: true }, { text: 'False', correct: false }];
+                answers.forEach(answer => {
+                    const button = document.createElement('button');
+                    button.innerHTML = answer.text;
+                    button.classList.add('btn');
+                    if (answer.correct === currentQuestion.correctAnswer) {
+                        button.dataset.correct = true;
+                    }
+                    button.addEventListener('click', selectAnswer);
+                    answerButtonsElement.appendChild(button);
+                });
+            } else { // Identification and Enumeration
+                const container = currentQuestion.type === 'identification' ? identificationContainer : enumerationContainer;
+                container.classList.remove('hide');
+                actionButton.innerHTML = "Submit";
+                actionButton.classList.remove('hide');
             }
-            button.addEventListener('click', selectAnswer);
-        });
-    } else if (currentQuestion.type === 'true-false') {
-        const trueButton = document.createElement('button');
-        trueButton.innerHTML = 'True';
-        trueButton.classList.add('btn');
-        trueButton.dataset.correct = currentQuestion.correctAnswer === true;
-        answerButtonsElement.appendChild(trueButton);
-        trueButton.addEventListener('click', selectAnswer);
-
-        const falseButton = document.createElement('button');
-        falseButton.innerHTML = 'False';
-        falseButton.classList.add('btn');
-        falseButton.dataset.correct = currentQuestion.correctAnswer === false;
-        answerButtonsElement.appendChild(falseButton);
-        falseButton.addEventListener('click', selectAnswer);
-    } else if (currentQuestion.type === 'identification') {
-        identificationInputElement.classList.remove('hide');
-    } else if (currentQuestion.type === 'enumeration') {
-        enumerationInputElement.classList.remove('hide');
-    }
-}
-
-function resetState() {
-    nextButton.classList.add('hide');
-    identificationInputElement.classList.add('hide');
-    enumerationInputElement.classList.add('hide');
-    identificationAnswerElement.value = '';
-    enumerationAnswerElement.value = '';
-    while (answerButtonsElement.firstChild) {
-        answerButtonsElement.removeChild(answerButtonsElement.firstChild);
-    }
-}
-
-function selectAnswer(e) {
-    const selectedBtn = e.target;
-    const isCorrect = selectedBtn.dataset.correct === 'true';
-    if (isCorrect) {
-        selectedBtn.classList.add('correct');
-        score++;
-    } else {
-        selectedBtn.classList.add('wrong');
-    }
-    Array.from(answerButtonsElement.children).forEach(button => {
-        if (button.dataset.correct === 'true') {
-            button.classList.add('correct');
         }
-        button.disabled = true;
-    });
-    nextButton.classList.remove('hide');
-}
 
-function handleNextButton() {
-    let currentQuestion = questions[currentQuestionIndex];
-    if (currentQuestion.type === 'identification') {
-        const userAnswer = identificationAnswerElement.value.trim().toLowerCase();
-        const correctAnswer = currentQuestion.correctAnswer.toLowerCase();
-        if (userAnswer === correctAnswer) {
-            score++;
+        function resetState() {
+            actionButton.classList.add('hide');
+            feedbackElement.classList.add('hide');
+            identificationContainer.classList.add('hide');
+            enumerationContainer.classList.add('hide');
+            identificationAnswerElement.value = '';
+            enumerationAnswerElement.value = '';
+            identificationAnswerElement.className = 'text-input';
+            enumerationAnswerElement.className = 'text-input';
+            
+            while (answerButtonsElement.firstChild) {
+                answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+            }
         }
-    } else if (currentQuestion.type === 'enumeration') {
-        const userAnswers = enumerationAnswerElement.value.trim().toLowerCase().split('\n');
-        const correctAnswers = currentQuestion.correctAnswers.map(ans => ans.toLowerCase());
-        let correctCount = 0;
-        userAnswers.forEach(userAnswer => {
-            if (correctAnswers.includes(userAnswer)) {
-                correctCount++;
+        
+        function updateProgress() {
+            scoreElement.innerText = score;
+            const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+            progressBarFill.style.width = `${progressPercent}%`;
+        }
+        
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const isCorrect = selectedBtn.dataset.correct === 'true';
+            
+            if (isCorrect) {
+                score++;
+                updateProgress();
+            }
+
+            Array.from(answerButtonsElement.children).forEach(button => {
+                setStatusClass(button, button.dataset.correct === 'true');
+                button.disabled = true;
+            });
+
+            actionButton.innerHTML = 'Next';
+            actionButton.classList.remove('hide');
+        }
+
+        function setStatusClass(element, isCorrect) {
+            element.classList.remove('correct', 'incorrect');
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+            }
+        }
+        
+        function handleActionButton() {
+            const currentQuestion = questions[currentQuestionIndex];
+            const isTextQuestion = currentQuestion.type === 'identification' || currentQuestion.type === 'enumeration';
+            
+            if (isTextQuestion && actionButton.innerHTML === 'Submit') {
+                 checkTextAnswer(currentQuestion);
+            } else {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion();
+                } else {
+                    showScore();
+                }
+            }
+        }
+        
+        function checkTextAnswer(question) {
+            let isCorrect = false;
+            let userAnswerElement;
+            
+            if (question.type === 'identification') {
+                userAnswerElement = identificationAnswerElement;
+                const userAnswer = userAnswerElement.value.trim().toLowerCase();
+                const correctAnswer = question.correctAnswer.toLowerCase();
+                isCorrect = userAnswer === correctAnswer;
+                feedbackElement.innerText = `Correct Answer: ${question.correctAnswer}`;
+                
+            } else { // Enumeration
+                userAnswerElement = enumerationAnswerElement;
+                const userAnswers = new Set(userAnswerElement.value.trim().toLowerCase().split('\n').filter(Boolean));
+                const correctAnswers = new Set(question.correctAnswers.map(ans => ans.toLowerCase()));
+                isCorrect = userAnswers.size === correctAnswers.size && [...userAnswers].every(answer => correctAnswers.has(answer));
+                feedbackElement.innerHTML = `Correct Answers:<br>${question.correctAnswers.join('<br>')}`;
+            }
+
+            setStatusClass(userAnswerElement, isCorrect);
+            if(isCorrect) {
+                score++;
+                updateProgress();
+            }
+
+            userAnswerElement.disabled = true;
+            feedbackElement.classList.remove('hide');
+            actionButton.innerHTML = 'Next';
+        }
+
+        function showScore() {
+            resetState();
+            progressBarFill.style.width = '100%';
+            let finalMessage = "Game Over!";
+            const percentage = Math.round((score / questions.length) * 100);
+
+            if (percentage > 90) {
+                finalMessage = "Flawless Victory!";
+            } else if (percentage > 70) {
+                finalMessage = "Well Done, Challenger!";
+            } else if (percentage > 50) {
+                finalMessage = "Good Effort!";
+            } else {
+                finalMessage = "Better Luck Next Time!";
+            }
+
+            questionElement.innerHTML = `${finalMessage}<br><br>You scored ${score} out of ${questions.length} (${percentage}%)`;
+            actionButton.innerHTML = 'Play Again';
+            actionButton.classList.remove('hide');
+        }
+
+        actionButton.addEventListener('click', () => {
+            if (actionButton.innerHTML === 'Play Again') {
+                startQuiz();
+            } else {
+                handleActionButton();
             }
         });
-        if (correctCount === correctAnswers.length) {
-            score++;
-        }
-    }
 
-    currentQuestionIndex++;
-    if (currentQuestionIndex < questions.length) {
-        showQuestion();
-    } else {
-        showScore();
-    }
-}
-
-function showScore() {
-    resetState();
-    questionElement.innerHTML = `You scored ${score} out of ${questions.length}!`;
-    nextButton.innerHTML = 'Play Again';
-    nextButton.classList.remove('hide');
-}
-
-nextButton.addEventListener('click', () => {
-    if (currentQuestionIndex < questions.length) {
-        handleNextButton();
-    } else {
         startQuiz();
-    }
-});
+    </script>
 
-startQuiz();
+</body>
+</html>
